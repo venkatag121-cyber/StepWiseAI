@@ -2,8 +2,6 @@
 
 > Any goal. One step at a time. Personalized for you. Powered by Claude AI.
 
-**[🚀 Live Demo](https://prashanthduddukuri-nextstepai.hf.space)** · **[📊 Analytics](https://prashanthduddukuri-nextstepai.hf.space/analytics-page)**
-
 ---
 
 ## 🌟 What Is This?
@@ -62,7 +60,7 @@ Complete the goal → saved to your profile history
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/prashanthduddukuri/nextstepai.git
+git clone https://github.com/venkatag121-cyber/StepWiseAi.git
 cd nextstepai
 ```
 
@@ -179,7 +177,6 @@ StepWise AI — Personal AI Goal Coach                    2026
 • Smart suggestions after every question (tips, related goals, similar questions)
 • Full analytics dashboard with charts and usage tracking
 • Tech: Python, FastAPI, Claude API, Docker, Hugging Face Spaces
-• Live: prashanthduddukuri-nextstepai.hf.space
 ```
 
 ---
@@ -190,4 +187,4 @@ MIT — free to use, modify, and build on.
 
 ---
 
-*Built by Prashanth Duddukuri — 2026*
+*Built by Venkata Ghantasala — 2026*
