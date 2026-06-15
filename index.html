@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>StepWise AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── INSTAGRAM-STYLE DESIGN ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:'Inter',sans-serif;background:#fafafa;color:#262626}
+
+/* TOP NAV — Instagram style */
+.topnav{
+  position:fixed;top:0;left:0;right:0;
+  background:white;
+  border-bottom:1px solid #dbdbdb;
+  height:54px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  z-index:100;
+  max-width:470px;
+  margin:0 auto;
+  left:50%;transform:translateX(-50%);
+  width:100%;
+}
+.nav-logo{font-size:1.4rem;font-weight:800;letter-spacing:-0.04em;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-icons{display:flex;gap:16px;align-items:center}
+.nav-icon{width:24px;height:24px;cursor:pointer;color:#262626}
+.nav-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:800;cursor:pointer;padding:2px}
+.nav-avatar-inner{width:100%;height:100%;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;color:#262626;font-size:0.7rem;font-weight:800}
+
+/* BOTTOM NAV — Instagram style */
+.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:470px;
+  background:white;
+  border-top:1px solid #dbdbdb;
+  height:50px;
+  display:flex;align-items:center;justify-content:space-around;
+  z-index:100;
+}
+.bnav-item{display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:8px;flex:1}
+.bnav-icon{font-size:1.3rem}
+.bnav-label{font-size:0.55rem;color:#8e8e8e;margin-top:2px;font-weight:500}
+.bnav-item.active .bnav-label{color:#262626;font-weight:700}
+
+/* MAIN CONTENT */
+.content{
+  max-width:470px;
+  margin:0 auto;
+  padding:54px 0 60px;
+  min-height:100vh;
+}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── STORIES BAR (onboarding) ── */
+.stories-bar{
+  display:flex;gap:12px;padding:12px 16px;
+  overflow-x:auto;
+  border-bottom:1px solid #dbdbdb;
+  background:white;
+}
+.stories-bar::-webkit-scrollbar{display:none}
+.story{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0}
+.story-ring{width:56px;height:56px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.story-img{width:100%;height:100%;border-radius:50%;background:#fafafa;border:2px solid white;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.story-name{font-size:0.6rem;color:#262626;max-width:56px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── POST CARD — Instagram style ── */
+.post-card{background:white;border-bottom:1px solid #dbdbdb;margin-bottom:0}
+.post-header{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.post-avatar{width:36px;height:36px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);flex-shrink:0}
+.post-avatar-inner{width:100%;height:100%;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:0.85rem;border:2px solid white}
+.post-username{font-size:0.82rem;font-weight:700}
+.post-subtitle{font-size:0.72rem;color:#8e8e8e}
+.post-more{margin-left:auto;color:#8e8e8e;font-size:1.2rem;cursor:pointer}
+
+.post-image{width:100%;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);display:flex;align-items:center;justify-content:center;padding:32px 20px;min-height:200px;position:relative;overflow:hidden}
+.post-image.green{background:linear-gradient(135deg,#11998e,#38ef7d)}
+.post-image.orange{background:linear-gradient(135deg,#f09433,#dc2743)}
+.post-image.blue{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.post-image.pink{background:linear-gradient(135deg,#f953c6,#b91d73)}
+.post-image-text{color:white;text-align:center;z-index:1}
+.post-image-text h2{font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.post-image-text p{font-size:0.8rem;opacity:0.85;line-height:1.5}
+.post-image-badge{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.2);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.3);color:white;font-size:0.65rem;font-weight:700;padding:4px 10px;border-radius:20px}
+
+.post-actions{display:flex;gap:14px;padding:10px 14px 6px;align-items:center}
+.post-action-btn{background:none;border:none;cursor:pointer;font-size:1.3rem;display:flex;align-items:center;gap:4px;color:#262626;transition:transform 0.1s}
+.post-action-btn:active{transform:scale(0.85)}
+.post-action-btn.liked{color:#ed4956}
+.post-save{margin-left:auto}
+.post-likes{font-size:0.82rem;font-weight:700;padding:0 14px}
+.post-caption{padding:0 14px 10px;font-size:0.82rem;line-height:1.5}
+.post-caption strong{font-weight:700}
+.post-time{padding:0 14px 12px;font-size:0.68rem;color:#8e8e8e;text-transform:uppercase;letter-spacing:0.04em}
+
+/* ── ONBOARDING POST ── */
+.onboard-form{padding:16px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:0.78rem;font-weight:600;color:#262626;margin-bottom:6px}
+.ig-input{width:100%;background:#fafafa;border:1px solid #dbdbdb;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:0.88rem;color:#262626;outline:none;transition:border-color 0.2s}
+.ig-input:focus{border-color:#a8a8a8}
+.ig-input::placeholder{color:#8e8e8e}
+.ig-textarea{resize:none;min-height:60px}
+
+.level-row{display:flex;gap:8px}
+.level-btn{flex:1;background:#fafafa;border:1.5px solid #dbdbdb;border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif}
+.level-btn:hover{border-color:#a8a8a8}
+.level-btn.active{border-color:#262626;background:#262626;color:white}
+.level-btn .l-icon{font-size:1.2rem;margin-bottom:4px}
+.level-btn .l-name{font-size:0.7rem;font-weight:700}
+
+.ig-btn{width:100%;background:#0095f6;color:white;border:none;padding:10px;border-radius:8px;font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:8px}
+.ig-btn:hover:not(:disabled){background:#1877f2}
+.ig-btn:disabled{opacity:0.5;cursor:not-allowed}
+.ig-btn.black{background:#262626}
+.ig-btn.black:hover:not(:disabled){background:#000}
+.ig-btn.outline{background:white;color:#0095f6;border:1.5px solid #dbdbdb}
+
+/* ── DASHBOARD FEED ── */
+.feed-section-title{padding:10px 14px 6px;font-size:0.72rem;font-weight:700;color:#8e8e8e;text-transform:uppercase;letter-spacing:0.06em}
+
+/* Suggestions horizontal scroll */
+.horiz-scroll{display:flex;gap:10px;padding:8px 14px;overflow-x:auto}
+.horiz-scroll::-webkit-scrollbar{display:none}
+.sug-card{flex-shrink:0;width:140px;background:white;border:1px solid #dbdbdb;border-radius:12px;padding:12px;cursor:pointer;transition:all 0.2s}
+.sug-card:hover{border-color:#a8a8a8;transform:translateY(-2px)}
+.sug-card-icon{font-size:1.4rem;margin-bottom:6px}
+.sug-card-text{font-size:0.75rem;font-weight:600;line-height:1.4;color:#262626}
+.sug-card-cta{font-size:0.65rem;color:#0095f6;font-weight:700;margin-top:6px}
+
+/* Custom goal input bar */
+.goal-input-bar{display:flex;gap:8px;padding:10px 14px;background:white;border-bottom:1px solid #dbdbdb}
+.goal-input-bar input{flex:1;background:#efefef;border:none;border-radius:20px;padding:8px 14px;font-family:'Inter',sans-serif;font-size:0.85rem;outline:none;color:#262626}
+.goal-input-bar input::placeholder{color:#8e8e8e}
+.goal-send-btn{background:#0095f6;color:white;border:none;border-radius:20px;padding:8px 14px;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* ── STEP SCREEN ── */
+.step-topbar{background:white;border-bottom:1px solid #dbdbdb;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.back-btn{background:none;border:none;font-size:1.4rem;cursor:pointer;color:#262626}
+.step-topbar-title{font-size:0.9rem;font-weight:700;flex:1}
+.step-topbar-count{font-size:0.75rem;color:#8e8e8e;font-weight:600}
+
+/* Progress bar — thin like Instagram stories */
+.story-progress{display:flex;gap:3px;padding:6px 14px;background:white}
+.story-seg{flex:1;height:3px;background:#dbdbdb;border-radius:3px;overflow:hidden}
+.story-seg-fill{height:100%;background:#262626;border-radius:3px;transition:width 0.4s}
+
+.step-post{background:white;margin-bottom:8px}
+
+/* Question section */
+.comment-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #dbdbdb;background:white}
+.comment-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#f09433,#dc2743);display:flex;align-items:center;justify-content:center;color:white;font-size:0.65rem;font-weight:800;flex-shrink:0}
+.comment-input{flex:1;background:none;border:1px solid #dbdbdb;border-radius:20px;padding:7px 14px;font-family:'Inter',sans-serif;font-size:0.82rem;outline:none;color:#262626}
+.comment-input::placeholder{color:#8e8e8e}
+.comment-submit{background:none;border:none;color:#0095f6;font-weight:700;font-size:0.82rem;cursor:pointer;white-space:nowrap}
+
+/* Answer / suggestions card */
+.answer-card{background:white;border-bottom:1px solid #dbdbdb;padding:14px}
+.answer-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.answer-avatar{width:28px;height:28px;border-radius:50%;background:#0095f6;display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:white}
+.answer-name{font-size:0.78rem;font-weight:700}
+.answer-text{font-size:0.82rem;line-height:1.6;color:#262626;margin-bottom:12px}
+
+.suggestion-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:#efefef;border:none;border-radius:20px;padding:6px 12px;font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:600;color:#262626;cursor:pointer;transition:background 0.2s}
+.chip:hover{background:#dbdbdb}
+.chip.blue{background:#e8f4fd;color:#0095f6}
+.chip.green{background:#e8f8f0;color:#00a854}
+
+.chips-label{font-size:0.68rem;font-weight:700;color:#8e8e8e;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+
+/* Done button */
+.done-bar{padding:10px 14px;background:white;border-top:1px solid #dbdbdb}
+.done-btn{width:100%;background:#262626;color:white;border:none;padding:11px;border-radius:8px;font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background 0.2s}
+.done-btn:hover:not(:disabled){background:#000}
+.done-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* ── COMPLETION ── */
+.complete-post .post-image{min-height:260px}
+
+/* ── PROFILE SCREEN ── */
+.profile-header{padding:16px;background:white;border-bottom:1px solid #dbdbdb}
+.profile-top{display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.profile-big-avatar{width:72px;height:72px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.profile-big-avatar-inner{width:100%;height:100%;border-radius:50%;background:#efefef;border:3px solid white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#262626}
+.profile-stats{display:flex;gap:20px;flex:1}
+.profile-stat{text-align:center}
+.profile-stat-num{font-size:1rem;font-weight:700;display:block}
+.profile-stat-label{font-size:0.7rem;color:#8e8e8e}
+.profile-name{font-size:0.88rem;font-weight:700;margin-bottom:2px}
+.profile-bio{font-size:0.82rem;color:#262626;line-height:1.5}
+.profile-edit-btn{width:100%;background:#efefef;border:1px solid #dbdbdb;border-radius:8px;padding:7px;font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;margin-top:10px}
+
+.history-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:#dbdbdb}
+.history-tile{aspect-ratio:1;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:white;text-align:center;padding:8px;cursor:pointer;position:relative;overflow:hidden}
+.history-tile:nth-child(2n){background:linear-gradient(135deg,#11998e,#38ef7d)}
+.history-tile:nth-child(3n){background:linear-gradient(135deg,#f09433,#dc2743)}
+.history-tile-text{font-size:0.6rem;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,0.3)}
+
+/* Loading */
+.loading-dots{display:flex;gap:4px;align-items:center;justify-content:center;padding:20px}
+.ld{width:6px;height:6px;border-radius:50%;background:#dbdbdb;animation:ldpulse 1.2s infinite}
+.ld:nth-child(2){animation-delay:0.2s}
+.ld:nth-child(3){animation-delay:0.4s}
+@keyframes ldpulse{0%,60%,100%{transform:scale(1);opacity:0.5}30%{transform:scale(1.3);opacity:1}}
+
+.error-toast{display:none;background:#ed4956;color:white;padding:10px 16px;font-size:0.82rem;font-weight:600;text-align:center}
+.error-toast.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="nav-logo">StepWise</div>
+  <div class="nav-icons">
+    <div class="nav-avatar" id="navAvatar" onclick="showScreen('profile')" style="display:none">
+      <div class="nav-avatar-inner" id="navAvatarText">?</div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ══ SCREEN: ONBOARD ══ -->
+  <div class="screen active" id="screen-onboard">
+
+    <!-- Stories bar -->
+    <div class="stories-bar">
+      <div class="story"><div class="story-ring"><div class="story-img">🎯</div></div><div class="story-name">Your Goal</div></div>
+      <div class="story"><div class="story-ring"><div class="story-img">🚀</div></div><div class="story-name">Deploy</div></div>
+      <div class="story"><div class="story-ring"><div class="story-img">💼</div></div><div class="story-name">Career</div></div>
+      <div class="story"><div class="story-ring"><div class="story-img">📚</div></div><div class="story-name">Learn</div></div>
+      <div class="story"><div class="story-ring"><div class="story-img">🐱</div></div><div class="story-name">GitHub</div></div>
+      <div class="story"><div class="story-ring"><div class="story-img">📸</div></div><div class="story-name">Social</div></div>
+    </div>
+
+    <!-- Welcome Post -->
+    <div class="post-card">
+      <div class="post-header">
+        <div class="post-avatar"><div class="post-avatar-inner">🤖</div></div>
+        <div>
+          <div class="post-username">stepwise.ai</div>
+          <div class="post-subtitle">Your Personal Goal Coach</div>
+        </div>
+      </div>
+      <div class="post-image">
+        <div class="post-image-badge">NEW</div>
+        <div class="post-image-text">
+          <h2>Any Goal.<br>One Step at a Time.</h2>
+          <p>Tell me about yourself and I'll guide you through anything — step by step.</p>
+        </div>
+      </div>
+      <div class="post-actions">
+        <button class="post-action-btn">❤️</button>
+        <button class="post-action-btn">💬</button>
+        <button class="post-action-btn post-save">🔖</button>
+      </div>
+      <div class="post-caption"><strong>stepwise.ai</strong> Your AI coach for every goal — deploying apps, job hunting, learning new skills, and more.</div>
+    </div>
+
+    <!-- Onboard Form -->
+    <div class="post-card">
+      <div class="post-header">
+        <div class="post-avatar"><div class="post-avatar-inner">✨</div></div>
+        <div>
+          <div class="post-username">Create Your Profile</div>
+          <div class="post-subtitle">Takes 30 seconds</div>
+        </div>
+      </div>
+      <div class="onboard-form">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input class="ig-input" id="inputName" placeholder="e.g. Prashanth" type="text">
+        </div>
+        <div class="form-group">
+          <label>What's your big goal?</label>
+          <textarea class="ig-input ig-textarea" id="inputGoal" placeholder="e.g. Get a job as an AI developer..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Your background</label>
+          <input class="ig-input" id="inputBackground" placeholder="e.g. Student learning AI...">
+        </div>
+        <div class="form-group">
+          <label>Experience level</label>
+          <div class="level-row">
+            <div class="level-btn active" onclick="selectLevel('beginner',this)">
+              <div class="l-icon">🌱</div>
+              <div class="l-name">Beginner</div>
+            </div>
+            <div class="level-btn" onclick="selectLevel('some_experience',this)">
+              <div class="l-icon">⚡</div>
+              <div class="l-name">Some Exp</div>
+            </div>
+            <div class="level-btn" onclick="selectLevel('advanced',this)">
+              <div class="l-icon">🚀</div>
+              <div class="l-name">Advanced</div>
+            </div>
+          </div>
+        </div>
+        <button class="ig-btn" id="saveBtn" onclick="saveProfile()">Create Profile →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SCREEN: DASHBOARD ══ -->
+  <div class="screen" id="screen-dashboard">
+
+    <!-- Active goal post -->
+    <div id="activeGoalPost" style="display:none">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar"><div class="post-avatar-inner">📌</div></div>
+          <div>
+            <div class="post-username">Continue Your Goal</div>
+            <div class="post-subtitle" id="activeGoalSub"></div>
+          </div>
+        </div>
+        <div class="post-image green">
+          <div class="post-image-text">
+            <h2 id="activeGoalTitlePost"></h2>
+            <p id="activeGoalProgress"></p>
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="post-action-btn">❤️</button>
+          <button class="post-action-btn">💬</button>
+        </div>
+        <div class="post-caption" id="activeGoalCaption"></div>
+        <div style="padding:0 14px 12px">
+          <button class="ig-btn black" onclick="continueGoal()" style="width:100%">▶ Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goal input -->
+    <div class="goal-input-bar">
+      <input id="customGoalInput" placeholder="Type any goal to get started..." onkeydown="if(event.key==='Enter')startCustomGoal()">
+      <button class="goal-send-btn" onclick="startCustomGoal()">Go →</button>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="feed-section-title">✨ Suggested For You</div>
+    <div class="horiz-scroll" id="suggestionsRow">
+      <div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+    </div>
+
+    <!-- History feed -->
+    <div class="feed-section-title">✅ Completed</div>
+    <div id="historyFeed"></div>
+
+  </div>
+
+  <!-- ══ SCREEN: GOAL ══ -->
+  <div class="screen" id="screen-goal">
+
+    <div class="step-topbar">
+      <button class="back-btn" onclick="showScreen('dashboard')">‹</button>
+      <div class="step-topbar-title" id="stepTopTitle"></div>
+      <div class="step-topbar-count" id="stepTopCount"></div>
+    </div>
+
+    <!-- Story progress segments -->
+    <div class="story-progress" id="storyProgress"></div>
+
+    <!-- Completed card -->
+    <div id="completedPost" style="display:none">
+      <div class="post-card complete-post">
+        <div class="post-header">
+          <div class="post-avatar"><div class="post-avatar-inner">🎉</div></div>
+          <div><div class="post-username">stepwise.ai</div><div class="post-subtitle">Goal Complete!</div></div>
+        </div>
+        <div class="post-image orange">
+          <div class="post-image-text">
+            <h2>You did it! 🎉</h2>
+            <p id="completedText"></p>
+          </div>
+        </div>
+        <div style="padding:12px 14px">
+          <button class="ig-btn" onclick="goalDone()">← Back to Feed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step post -->
+    <div id="stepPost" class="step-post">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar"><div class="post-avatar-inner">🤖</div></div>
+          <div>
+            <div class="post-username">stepwise.ai</div>
+            <div class="post-subtitle" id="stepSubtitle"></div>
+          </div>
+        </div>
+        <div class="post-image blue" id="stepImageBg">
+          <div class="post-image-text">
+            <h2 id="stepTitleBig"></h2>
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="post-action-btn" id="likeBtn" onclick="this.classList.toggle('liked')">🤍</button>
+          <button class="post-action-btn">💬</button>
+          <button class="post-action-btn post-save">🔖</button>
+        </div>
+        <div class="post-caption" id="stepGuideCaption">
+          <div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>
+        </div>
+        <div class="post-time" id="stepTime"></div>
+      </div>
+
+      <!-- Answer card -->
+      <div class="answer-card" id="answerCard" style="display:none">
+        <div class="answer-header">
+          <div class="answer-avatar">🤖</div>
+          <div class="answer-name">stepwise.ai replied</div>
+        </div>
+        <div class="answer-text" id="answerText"></div>
+
+        <div id="relatedTips" style="display:none">
+          <div class="chips-label">💡 Related Tips</div>
+          <div class="suggestion-chips" id="tipsChips"></div>
+        </div>
+
+        <div id="relatedGoals" style="display:none">
+          <div class="chips-label" style="margin-top:10px">🎯 Try Next</div>
+          <div class="suggestion-chips" id="goalsChips"></div>
+        </div>
+
+        <div id="similarQs" style="display:none">
+          <div class="chips-label" style="margin-top:10px">❓ Others Also Asked</div>
+          <div class="suggestion-chips" id="qsChips"></div>
+        </div>
+      </div>
+
+      <!-- Comment bar -->
+      <div class="comment-bar">
+        <div class="comment-avatar" id="commentAvatar">?</div>
+        <input class="comment-input" id="qInput" placeholder="Ask a question..."
+          onkeydown="if(event.key==='Enter')askQ()">
+        <button class="comment-submit" onclick="askQ()">Post</button>
+      </div>
+
+      <!-- Done bar -->
+      <div class="done-bar">
+        <button class="done-btn" id="doneBtn" onclick="nextStep()" disabled>
+          ✅ Done — Next Step
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SCREEN: PROFILE ══ -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-header">
+      <div class="profile-top">
+        <div class="profile-big-avatar">
+          <div class="profile-big-avatar-inner" id="profileBigAvatar">?</div>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="profile-stat-num" id="statGoals">0</span>
+            <span class="profile-stat-label">Goals</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-num" id="statSteps">0</span>
+            <span class="profile-stat-label">Steps</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-num" id="statDone">0</span>
+            <span class="profile-stat-label">Done</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-name" id="profileName"></div>
+      <div class="profile-bio" id="profileBio"></div>
+      <button class="profile-edit-btn" onclick="editProfile()">Edit Profile</button>
+    </div>
+
+    <!-- Completed goals grid -->
+    <div class="history-grid" id="profileGrid"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <div class="bnav-item active" id="bnav-home" onclick="navTo('dashboard')">
+    <div class="bnav-icon">🏠</div>
+    <div class="bnav-label">Home</div>
+  </div>
+  <div class="bnav-item" id="bnav-search" onclick="navTo('dashboard')">
+    <div class="bnav-icon">🔍</div>
+    <div class="bnav-label">Explore</div>
+  </div>
+  <div class="bnav-item" id="bnav-add" onclick="document.getElementById('customGoalInput').focus();navTo('dashboard')">
+    <div class="bnav-icon">➕</div>
+    <div class="bnav-label">New Goal</div>
+  </div>
+  <div class="bnav-item" id="bnav-profile" onclick="navTo('profile')">
+    <div class="bnav-icon">👤</div>
+    <div class="bnav-label">Profile</div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+let profile = null;
+let activeGoal = null;
+let selectedLevel = 'beginner';
+const COLORS = ['blue','green','orange','pink',''];
+
+// ── INIT ───────────────────────────────────────────────────
+window.onload = () => {
+  const sp = localStorage.getItem('sw3_profile');
+  const sg = localStorage.getItem('sw3_goal');
+  if (sp) {
+    profile = JSON.parse(sp);
+    if (sg) activeGoal = JSON.parse(sg);
+    setupDashboard();
+    showScreen('dashboard');
+  } else {
+    showScreen('onboard');
+  }
+};
+
+// ── NAVIGATION ─────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function navTo(name) {
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('bnav-' + (name === 'dashboard' ? 'home' : name)).classList.add('active');
+  if (name === 'profile') setupProfile();
+  showScreen(name);
+}
+
+// ── ONBOARDING ─────────────────────────────────────────────
+function selectLevel(level, el) {
+  selectedLevel = level;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function saveProfile() {
+  const name = document.getElementById('inputName').value.trim();
+  const goal = document.getElementById('inputGoal').value.trim();
+  const background = document.getElementById('inputBackground').value.trim();
+  if (!name || !goal || !background) { alert('Please fill all fields!'); return; }
+
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true; btn.textContent = 'Setting up...';
+
+  profile = { name, goal, level: selectedLevel, background };
+  localStorage.setItem('sw3_profile', JSON.stringify(profile));
+
+  // Track new user
+  await track('users', { name, level: selectedLevel });
+
+  setupDashboard();
+  showScreen('dashboard');
+  btn.disabled = false; btn.textContent = 'Create Profile →';
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+function setupDashboard() {
+  if (!profile) return;
+
+  // Nav avatar
+  document.getElementById('navAvatar').style.display = 'flex';
+  document.getElementById('navAvatarText').textContent = profile.name[0].toUpperCase();
+  document.getElementById('commentAvatar').textContent = profile.name[0].toUpperCase();
+
+  // Active goal
+  if (activeGoal && activeGoal.currentStep < activeGoal.totalSteps) {
+    document.getElementById('activeGoalPost').style.display = 'block';
+    document.getElementById('activeGoalTitlePost').textContent = activeGoal.goal;
+    document.getElementById('activeGoalSub').textContent =
+      `Step ${activeGoal.currentStep + 1} of ${activeGoal.totalSteps}`;
+    const pct = Math.round((activeGoal.currentStep / activeGoal.totalSteps) * 100);
+    document.getElementById('activeGoalProgress').textContent = `${pct}% complete`;
+    document.getElementById('activeGoalCaption').innerHTML =
+      `<strong>${profile.name.split(' ')[0]}</strong> you were on step ${activeGoal.currentStep + 1}. Ready to continue?`;
+  } else {
+    document.getElementById('activeGoalPost').style.display = 'none';
+  }
+
+  renderHistory();
+  loadSuggestions();
+}
+
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('sw3_history') || '[]');
+  const el = document.getElementById('historyFeed');
+  if (history.length === 0) {
+    el.innerHTML = '<div style="padding:20px 14px;font-size:0.82rem;color:#8e8e8e;text-align:center">Complete your first goal to see it here!</div>';
+    return;
+  }
+  el.innerHTML = history.slice().reverse().map((g, i) => `
+    <div class="post-card">
+      <div class="post-header">
+        <div class="post-avatar"><div class="post-avatar-inner">✅</div></div>
+        <div><div class="post-username">${profile.name.split(' ')[0]}</div><div class="post-subtitle">Completed</div></div>
+      </div>
+      <div class="post-image ${COLORS[i % COLORS.length]}">
+        <div class="post-image-text"><h2>${g}</h2><p>Goal completed! 🎉</p></div>
+      </div>
+      <div class="post-actions"><button class="post-action-btn">❤️</button><button class="post-action-btn">💬</button></div>
+      <div class="post-caption"><strong>${profile.name.split(' ')[0]}</strong> just completed: ${g}</div>
+    </div>
+  `).join('');
+}
+
+async function loadSuggestions() {
+  const history = JSON.parse(localStorage.getItem('sw3_history') || '[]');
+  const row = document.getElementById('suggestionsRow');
+  try {
+    const res = await fetch('/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile, completed_goals: history }),
+    });
+    const data = await res.json();
+    const icons = ['🚀','💼','📚','🐱','🛠','✨','📸','🎯'];
+    row.innerHTML = data.suggestions.map((s, i) => `
+      <div class="sug-card" onclick="startGoalFromSug('${s.replace(/'/g,"\\'")}')">
+        <div class="sug-card-icon">${icons[i % icons.length]}</div>
+        <div class="sug-card-text">${s}</div>
+        <div class="sug-card-cta">Start this →</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    row.innerHTML = '<div style="padding:8px;color:#8e8e8e;font-size:0.78rem">Could not load suggestions.</div>';
+  }
+}
+
+function startGoalFromSug(goal) {
+  document.getElementById('customGoalInput').value = goal;
+  startCustomGoal();
+}
+
+function continueGoal() {
+  if (!activeGoal) return;
+  renderGoalScreen();
+  loadStepGuide(activeGoal.currentStep);
+  showScreen('goal');
+}
+
+async function startCustomGoal() {
+  const goal = document.getElementById('customGoalInput').value.trim();
+  if (!goal) return;
+  await beginGoal(goal);
+}
+
+// ── GOAL ───────────────────────────────────────────────────
+async function beginGoal(goal) {
+  const btn = document.querySelector('.goal-send-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+
+  try {
+    const res = await fetch('/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ goal, profile }),
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || 'Error!'); return; }
+
+    activeGoal = {
+      sessionId: data.session_id,
+      goal: data.goal,
+      steps: data.steps,
+      currentStep: 0,
+      totalSteps: data.total_steps,
+    };
+    localStorage.setItem('sw3_goal', JSON.stringify(activeGoal));
+    document.getElementById('customGoalInput').value = '';
+
+    renderGoalScreen();
+    loadStepGuide(0);
+    showScreen('goal');
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Go →'; }
+  }
+}
+
+function renderGoalScreen() {
+  if (!activeGoal) return;
+  document.getElementById('completedPost').style.display = 'none';
+  document.getElementById('stepPost').style.display = 'block';
+  document.getElementById('stepTopTitle').textContent =
+    activeGoal.goal.length > 28 ? activeGoal.goal.substring(0, 28) + '...' : activeGoal.goal;
+  document.getElementById('answerCard').style.display = 'none';
+  document.getElementById('qInput').value = '';
+  updateStepUI();
+}
+
+function updateStepUI() {
+  if (!activeGoal) return;
+  const { steps, currentStep, totalSteps } = activeGoal;
+
+  document.getElementById('stepTopCount').textContent =
+    `${Math.min(currentStep + 1, totalSteps)}/${totalSteps}`;
+
+  // Story segments
+  const prog = document.getElementById('storyProgress');
+  prog.innerHTML = steps.map((_, i) => `
+    <div class="story-seg">
+      <div class="story-seg-fill" style="width:${i < currentStep ? '100' : i === currentStep ? '50' : '0'}%"></div>
+    </div>
+  `).join('');
+}
+
+async function loadStepGuide(stepIndex) {
+  document.getElementById('doneBtn').disabled = true;
+  const step = activeGoal.steps[stepIndex];
+  document.getElementById('stepSubtitle').textContent = `Step ${stepIndex + 1} of ${activeGoal.totalSteps}`;
+  document.getElementById('stepTitleBig').textContent = step;
+  document.getElementById('stepGuideCaption').innerHTML =
+    '<div class="loading-dots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>';
+  document.getElementById('answerCard').style.display = 'none';
+
+  // Rotate background colors
+  const colors = ['blue', 'green', 'orange', 'pink', ''];
+  const bg = document.getElementById('stepImageBg');
+  bg.className = 'post-image ' + colors[stepIndex % colors.length];
+
+  try {
+    const res = await fetch('/guide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: activeGoal.sessionId, step_index: stepIndex, profile }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById('stepGuideCaption').textContent = data.detail || 'Error loading guide.';
+      document.getElementById('doneBtn').disabled = false;
+      return;
+    }
+
+    // Typewriter
+    const el = document.getElementById('stepGuideCaption');
+    el.innerHTML = `<strong>stepwise.ai</strong> `;
+    const text = data.guide;
+    let i = 0;
+    const iv = setInterval(() => {
+      if (i < text.length) { el.innerHTML += text[i]; i += 2; }
+      else {
+        el.innerHTML = `<strong>stepwise.ai</strong> ${text}`;
+        clearInterval(iv);
+        document.getElementById('doneBtn').disabled = false;
+        document.getElementById('doneBtn').textContent =
+          data.is_last ? '🎉 Complete Goal!' : '✅ Done — Next Step';
+        document.getElementById('stepTime').textContent =
+          new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toUpperCase();
+      }
+    }, 12);
+
+  } catch (e) {
+    document.getElementById('stepGuideCaption').textContent = 'Error: ' + e.message;
+    document.getElementById('doneBtn').disabled = false;
+  }
+}
+
+async function nextStep() {
+  // Track step completion
+  await track('steps_completed', {
+    goal: activeGoal.goal,
+    step: activeGoal.steps[activeGoal.currentStep],
+    name: profile.name,
+  });
+
+  const isLast = activeGoal.currentStep === activeGoal.totalSteps - 1;
+
+  if (isLast) {
+    // Save to history
+    const history = JSON.parse(localStorage.getItem('sw3_history') || '[]');
+    history.push(activeGoal.goal);
+    localStorage.setItem('sw3_history', JSON.stringify(history));
+
+    // Track completion
+    await track('goals_completed', { goal: activeGoal.goal, name: profile.name });
+
+    localStorage.removeItem('sw3_goal');
+    activeGoal = null;
+
+    document.getElementById('stepPost').style.display = 'none';
+    document.getElementById('completedPost').style.display = 'block';
+    document.getElementById('completedText').textContent =
+      `Amazing work ${profile.name.split(' ')[0]}! You completed all steps. 🎊`;
+
+    // Update story progress to full
+    document.getElementById('storyProgress').querySelectorAll('.story-seg-fill').forEach(s => {
+      s.style.width = '100%';
+    });
+    return;
+  }
+
+  activeGoal.currentStep++;
+  localStorage.setItem('sw3_goal', JSON.stringify(activeGoal));
+  document.getElementById('answerCard').style.display = 'none';
+  document.getElementById('qInput').value = '';
+  updateStepUI();
+  await loadStepGuide(activeGoal.currentStep);
+}
+
+function goalDone() {
+  setupDashboard();
+  showScreen('dashboard');
+}
+
+// ── QUESTION ───────────────────────────────────────────────
+async function askQ() {
+  const q = document.getElementById('qInput').value.trim();
+  if (!q || !activeGoal) return;
+
+  const card = document.getElementById('answerCard');
+  const answerText = document.getElementById('answerText');
+  card.style.display = 'block';
+  answerText.textContent = 'Thinking...';
+  document.getElementById('relatedTips').style.display = 'none';
+  document.getElementById('relatedGoals').style.display = 'none';
+  document.getElementById('similarQs').style.display = 'none';
+
+  try {
+    const res = await fetch('/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: activeGoal.sessionId,
+        step_index: activeGoal.currentStep,
+        question: q,
+        profile,
+      }),
+    });
+    const data = await res.json();
+
+    answerText.textContent = data.answer || 'Sorry, could not get an answer.';
+
+    // Related tips
+    if (data.related_tips && data.related_tips.length > 0) {
+      document.getElementById('relatedTips').style.display = 'block';
+      document.getElementById('tipsChips').innerHTML = data.related_tips.map(t =>
+        `<button class="chip blue" onclick="setQ('${t.replace(/'/g,"\\'")}')">💡 ${t}</button>`
+      ).join('');
+    }
+
+    // Related goals
+    if (data.related_goals && data.related_goals.length > 0) {
+      document.getElementById('relatedGoals').style.display = 'block';
+      document.getElementById('goalsChips').innerHTML = data.related_goals.map(g =>
+        `<button class="chip green" onclick="startGoalFromSug('${g.replace(/'/g,"\\'")}')">🎯 ${g}</button>`
+      ).join('');
+    }
+
+    // Similar questions
+    if (data.similar_questions && data.similar_questions.length > 0) {
+      document.getElementById('similarQs').style.display = 'block';
+      document.getElementById('qsChips').innerHTML = data.similar_questions.map(sq =>
+        `<button class="chip" onclick="setQ('${sq.replace(/'/g,"\\'")}')">❓ ${sq}</button>`
+      ).join('');
+    }
+
+    // Scroll to answer
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (e) {
+    answerText.textContent = 'Error: ' + e.message;
+  }
+}
+
+function setQ(text) {
+  document.getElementById('qInput').value = text;
+  askQ();
+}
+
+// ── PROFILE ────────────────────────────────────────────────
+function setupProfile() {
+  if (!profile) return;
+  const history = JSON.parse(localStorage.getItem('sw3_history') || '[]');
+
+  document.getElementById('profileBigAvatar').textContent = profile.name[0].toUpperCase();
+  document.getElementById('profileName').textContent = profile.name;
+  document.getElementById('profileBio').textContent = profile.goal;
+  document.getElementById('statGoals').textContent = history.length;
+  document.getElementById('statDone').textContent = history.length;
+
+  // Count total steps completed
+  const totalSteps = parseInt(localStorage.getItem('sw3_total_steps') || '0');
+  document.getElementById('statSteps').textContent = totalSteps;
+
+  // Grid of completed goals
+  const grid = document.getElementById('profileGrid');
+  if (history.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:30px;text-align:center;color:#8e8e8e;font-size:0.82rem">Complete goals to see them here!</div>';
+  } else {
+    grid.innerHTML = history.map(g =>
+      `<div class="history-tile"><div class="history-tile-text">${g}</div></div>`
+    ).join('');
+  }
+}
+
+function editProfile() {
+  localStorage.removeItem('sw3_profile');
+  localStorage.removeItem('sw3_goal');
+  location.reload();
+}
+
+// ── TRACKING ───────────────────────────────────────────────
+async function track(event, data) {
+  try {
+    await fetch('/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, data }),
+    });
+  } catch (e) {}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StepWise Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0a0a0a;color:#e8edf8;min-height:100vh}
+header{background:#111;border-bottom:1px solid #222;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.1rem;font-weight:800}
+.logo span{color:#0095f6}
+.badge{background:rgba(0,149,246,0.15);color:#0095f6;font-size:0.7rem;padding:4px 10px;border-radius:20px;border:1px solid rgba(0,149,246,0.3)}
+main{max-width:1000px;margin:0 auto;padding:24px}
+.key-form{background:#111;border:1px solid #222;border-radius:16px;padding:24px;margin-bottom:24px;text-align:center}
+.key-form h2{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.key-form p{font-size:0.82rem;color:#666;margin-bottom:16px}
+.key-row{display:flex;gap:8px;max-width:400px;margin:0 auto}
+.key-input{flex:1;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:10px 14px;color:#e8edf8;font-family:'Inter',sans-serif;font-size:0.88rem;outline:none}
+.key-input:focus{border-color:#0095f6}
+.key-btn{background:#0095f6;color:white;border:none;border-radius:8px;padding:10px 20px;font-family:'Inter',sans-serif;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:#111;border:1px solid #222;border-radius:16px;padding:20px}
+.stat-num{font-size:2rem;font-weight:800;color:#0095f6;margin-bottom:4px}
+.stat-label{font-size:0.75rem;color:#666;font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+.section{background:#111;border:1px solid #222;border-radius:16px;padding:20px;margin-bottom:16px}
+.section-title{font-size:0.8rem;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px}
+.bar-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{font-size:0.8rem;color:#e8edf8;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:2;height:8px;background:#222;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:#0095f6;border-radius:4px;transition:width 0.5s}
+.bar-count{font-size:0.75rem;color:#666;font-weight:700;min-width:24px;text-align:right}
+.q-item{background:#0a0a0a;border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:0.8rem;color:#94a3b8;line-height:1.5}
+.chart{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:8px}
+.chart-bar{flex:1;background:#0095f6;border-radius:4px 4px 0 0;min-height:4px;position:relative;transition:height 0.5s}
+.chart-bar:hover::after{content:attr(data-val);position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.65rem;color:#e8edf8;white-space:nowrap}
+.chart-labels{display:flex;gap:6px;margin-top:4px}
+.chart-label{flex:1;font-size:0.55rem;color:#666;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">StepWise <span>Analytics</span></div>
+  <div class="badge">Private Dashboard</div>
+</header>
+<main>
+
+  <div class="key-form" id="keyForm">
+    <h2>🔐 Analytics Dashboard</h2>
+    <p>Enter your analytics key to view the data</p>
+    <div class="key-row">
+      <input class="key-input" id="keyInput" placeholder="Enter analytics key..." type="password"
+        onkeydown="if(event.key==='Enter')loadAnalytics()">
+      <button class="key-btn" onclick="loadAnalytics()">View →</button>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="grid" id="statsGrid"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="section">
+        <div class="section-title">🔥 Most Popular Goals</div>
+        <div id="topGoals"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">❓ Most Asked Questions</div>
+        <div id="topQuestions"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">📈 Daily Activity (Last 7 Days)</div>
+      <div class="chart" id="activityChart"></div>
+      <div class="chart-labels" id="activityLabels"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">💬 Recent Questions</div>
+      <div id="recentQs"></div>
+    </div>
+  </div>
+
+</main>
+<script>
+async function loadAnalytics() {
+  const key = document.getElementById('keyInput').value.trim();
+  if (!key) return;
+
+  try {
+    const res = await fetch(`/analytics?key=${encodeURIComponent(key)}`);
+    if (!res.ok) { alert('Invalid key!'); return; }
+    const data = await res.json();
+
+    document.getElementById('keyForm').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+
+    // Stats
+    const s = data.summary;
+    const statsGrid = document.getElementById('statsGrid');
+    const stats = [
+      { num: s.total_users, label: 'Total Users' },
+      { num: s.unique_users, label: 'Unique Users' },
+      { num: s.goals_started, label: 'Goals Started' },
+      { num: s.goals_completed, label: 'Goals Completed' },
+      { num: s.steps_completed, label: 'Steps Done' },
+      { num: s.questions_asked, label: 'Questions Asked' },
+    ];
+    statsGrid.innerHTML = stats.map(s =>
+      `<div class="stat-card"><div class="stat-num">${s.num}</div><div class="stat-label">${s.label}</div></div>`
+    ).join('');
+
+    // Top goals
+    const maxGoal = data.top_goals[0]?.[1] || 1;
+    document.getElementById('topGoals').innerHTML = data.top_goals.map(([goal, count]) =>
+      `<div class="bar-item">
+        <div class="bar-label">${goal}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(count/maxGoal*100)}%"></div></div>
+        <div class="bar-count">${count}</div>
+      </div>`
+    ).join('') || '<div style="color:#666;font-size:0.8rem">No data yet</div>';
+
+    // Top questions
+    const maxQ = data.top_questions[0]?.[1] || 1;
+    document.getElementById('topQuestions').innerHTML = data.top_questions.map(([q, count]) =>
+      `<div class="bar-item">
+        <div class="bar-label">${q}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(count/maxQ*100)}%;background:#f09433"></div></div>
+        <div class="bar-count">${count}</div>
+      </div>`
+    ).join('') || '<div style="color:#666;font-size:0.8rem">No questions yet</div>';
+
+    // Activity chart
+    const maxActivity = Math.max(...data.daily_activity.map(d => d[1]), 1);
+    document.getElementById('activityChart').innerHTML = data.daily_activity.map(([day, count]) =>
+      `<div class="chart-bar" style="height:${(count/maxActivity*100)}%" data-val="${count}"></div>`
+    ).join('') || '<div style="color:#666;font-size:0.8rem">No activity yet</div>';
+    document.getElementById('activityLabels').innerHTML = data.daily_activity.map(([day]) =>
+      `<div class="chart-label">${day.slice(5)}</div>`
+    ).join('');
+
+    // Recent questions
+    document.getElementById('recentQs').innerHTML = data.recent_questions.slice(0, 10).map(q =>
+      `<div class="q-item">❓ ${q}</div>`
+    ).join('') || '<div style="color:#666;font-size:0.8rem">No questions yet</div>';
+
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>
